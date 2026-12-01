@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTTR | Your AI. Your World.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131d;color:#f3f5fb;font-family:Arial,sans-serif;display:flex;min-height:100vh}
+.sidebar{width:245px;background:#0c0f17;border-right:1px solid #292f40;padding:25px 18px;display:flex;flex-direction:column}
+.logo{font-size:25px;font-weight:800;letter-spacing:2px;margin-bottom:35px}
+.logo span{background:linear-gradient(135deg,#b6a8ff,#72dcd2);color:#111522;padding:8px 12px;border-radius:10px;margin-right:8px}
+.new{background:#202438;color:white;border:1px solid #394056;padding:13px;border-radius:10px;text-align:left;cursor:pointer}
+.menu{padding:14px;color:#aeb6c6;font-size:13px}
+.menu.active{background:#202438;border-radius:9px;color:white}
+.bottom{margin-top:auto;color:#aeb6c6;font-size:12px;background:#171c29;padding:13px;border-radius:10px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 24px;min-width:0}
+header{width:100%;height:68px;border-bottom:1px solid #252b3b;display:flex;align-items:center;justify-content:space-between;color:#c8cde0}
+header small{color:#72dcd2}
+.welcome{width:min(760px,100%);margin:auto;text-align:center}
+.tag{color:#aaa0ff;font-size:12px;font-weight:bold;letter-spacing:2px}
+h1{font-size:clamp(30px,5vw,45px);margin:20px 0}
+.welcome p{color:#a4aec0;line-height:1.8}
+.suggestions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px;text-align:left}
+.suggestion{background:#171c29;border:1px solid #2a3041;color:white;border-radius:13px;padding:18px;cursor:pointer;min-height:100px}
+.suggestion:hover{border-color:#aaa0ff}
+.suggestion small{display:block;color:#929caf;margin-top:9px}
+#chat{width:min(760px,100%);flex:1}
+.message{display:flex;margin:18px 0}
+.bubble{max-width:85%;padding:14px 17px;border-radius:14px;background:#1b2030;border:1px solid #30384b;font-size:14px;line-height:1.7;white-space:pre-wrap}
+.user{justify-content:flex-end}
+.user .bubble{background:#302d50}
+form{width:min(760px,100%);background:#171c29;border:1px solid #394056;border-radius:16px;padding:12px;margin-bottom:12px}
+textarea{width:100%;resize:vertical;min-height:50px;background:transparent;border:0;outline:0;color:white;font-size:14px}
+textarea::placeholder{color:#7e899d}
+.formbottom{display:flex;justify-content:space-between;align-items:center}
+.formbottom small{color:#929caf}
+.send{background:linear-gradient(135deg,#b6a8ff,#72dcd2);border:0;border-radius:10px;width:38px;height:38px;font-size:22px;cursor:pointer}
+footer{color:#687387;font-size:10px;text-align:center;margin:0 0 18px}
+@media(max-width:700px){body{display:block}.sidebar{display:none}main{padding:0 14px}.welcome{padding:60px 0}.suggestions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div class="logo"><span>U</span> UTTR</div>
+<button class="new" id="newChat">＋ 새 대화</button>
+<p style="color:#788397;font-size:10px;margin:32px 10px 10px">WORKSPACE</p>
+<div class="menu active">✦ UTTR Assistant</div>
+<div class="menu">◷ 대화 기록</div>
+<div class="bottom">🟡 Preview mode<br><br>AI 서버 연결 전</div>
+</aside>
+<main>
+<header><b>UTTR</b><small>● 웹 미리보기</small></header>
+<section class="welcome" id="welcome">
+<div class="tag">✦ YOUR AI. YOUR WORLD.</div>
+<h1>무엇을 도와드릴까요?</h1>
+<p>아이디어부터 일상 속 궁금증까지,<br>UTTR과 함께 시작해 보세요.</p>
+<div class="suggestions">
+<button class="suggestion" data-prompt="인공지능이 무엇인지 쉽게 설명해 줘.">✧ 개념 쉽게 설명하기<small>어려운 주제를 쉽게 이해하기</small></button>
+<button class="suggestion" data-prompt="새로운 프로젝트 아이디어를 추천해 줘.">⌁ 아이디어 만들기<small>새로운 생각과 가능성 찾기</small></button>
+<button class="suggestion" data-prompt="오늘 할 일을 정리하는 방법을 알려 줘.">☷ 계획 세우기<small>할 일을 깔끔하게 정리하기</small></button>
+</div>
+</section>
+<section id="chat"></section>
+<form id="chatForm">
+<textarea id="prompt" placeholder="UTTR에게 무엇이든 물어보세요..." rows="2"></textarea>
+<div class="formbottom"><small>✦ UTTR Preview</small><button class="send" type="submit">↑</button></div>
+</form>
+<footer>UTTR은 현재 미리보기 버전입니다. 실제 AI 서버는 아직 연결되지 않았습니다.</footer>
+</main>
+<script>
+const form=document.getElementById('chatForm');
+const input=document.getElementById('prompt');
+const chat=document.getElementById('chat');
+const welcome=document.getElementById('welcome');
+
+function addMessage(type,text){
+welcome.style.display='none';
+const row=document.createElement('div');
+row.className='message '+type;
+const bubble=document.createElement('div');
+bubble.className='bubble';
+bubble.textContent=text;
+row.appendChild(bubble);
+chat.appendChild(row);
+}
+
+function sendMessage(text){
+const value=text.trim();
+if(!value)return;
+addMessage('user',value);
+input.value='';
+addMessage('assistant','UTTR은 현재 웹사이트 미리보기 버전입니다.\n\n아직 실제 AI 서버가 연결되지 않아 AI 답변을 생성할 수 없습니다. 서버 연결 기능은 추후 업데이트할 예정입니다.');
+}
+
+form.addEventListener('submit',function(e){
+e.preventDefault();
+sendMessage(input.value);
+});
+
+document.querySelectorAll('.suggestion').forEach(button=>{
+button.addEventListener('click',()=>sendMessage(button.dataset.prompt));
+});
+
+document.getElementById('newChat').addEventListener('click',()=>{
+chat.innerHTML='';
+welcome.style.display='block';
+});
+</script>
+</body>
+</html>
